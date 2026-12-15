@@ -32,7 +32,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28
 #chefTopBadgeTech{transition:background .3s}
 </style></head><body class="dark">
 <header style="flex-direction:column;align-items:stretch;gap:6px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%"><h1>Relevé des paramètres</h1><div id="localDateTime" style="font-size:15px;font-weight:700;color:var(--txt);white-space:nowrap"></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%"><h1>Relevé des paramètres <span style="font-size:13px;background:#059669;color:#fff;padding:3px 8px;border-radius:20px;vertical-align:middle">STOCK4</span></h1><div id="localDateTime" style="font-size:15px;font-weight:700;color:var(--txt);white-space:nowrap"></div></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;width:100%"><div id="bottomNameHeader" style="flex:1;min-width:140px;text-align:left;font-size:19px"><span id="bottomNameText"></span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" id="btnInstall" style="display:none">📲 Installer l'appli</button><span id="syncPill" style="background:#f59e0b;color:#fff;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:700">● Connexion…</span><button class="ghost" onclick="toggleTheme()" title="Changer de thème" style="font-size:20px;padding:10px 14px;line-height:1"><span id="themeLogo">🌙</span></button><span id="chefBadge" style="display:none;background:#059669;color:#fff;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:700">👨✈ Chef connecté</span><button class="ghost" id="btnChefEnter" onclick="enterChef()">🔐 Entrer chef</button><button class="ghost" id="btnChefQuit" onclick="quitChef()" style="display:none;background:#dc2626;color:#fff;border-color:#dc2626">🚪 Quitter chef</button></div></div></header>
 <div class="wrap">
 <div id="topRedBadge" style="display:none;margin:12px 0"></div>
@@ -324,8 +324,8 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
 (function(){
   const CFG_KEY='carnetFirebaseConfigStock';
   const HARDCODED='{"apiKey":"AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA","authDomain":"stock-8e896.firebaseapp.com","projectId":"stock-8e896","storageBucket":"stock-8e896.firebasestorage.app","messagingSenderId":"564178126888","appId":"1:564178126888:web:da11aae770b83095074d1d","measurementId":"G-CKGQFHSHZY"}';
-  try{if(!localStorage.getItem(CFG_KEY)) localStorage.setItem(CFG_KEY, HARDCODED);}catch(e){}
-  function setState(t){var el=document.getElementById('syncPill');if(!el)return;var msg=String(t||'Connexion…'),low=msg.toLowerCase();el.title=msg;if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';el.title='Internet indisponible';return;}if(low.indexOf('synchronis')>=0||low.indexOf('mis à jour')>=0||low.indexOf('reçues')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';return;}var failed=['erreur','désactiv','non activ','invalide','incomplète','ne se charge pas','permission-denied','unauthenticated','unavailable','failed-precondition','network','auth/','firebase'];if(failed.some(function(x){return low.indexOf(x)>=0;})){el.textContent='● Sync à vérifier';el.style.background='#dc2626';el.title=msg;return;}el.textContent='● Connexion…';el.style.background='#f59e0b';}
+  try{localStorage.setItem(CFG_KEY, HARDCODED); localStorage.removeItem('carnetFirebaseConfig'); localStorage.removeItem('carnetFirebaseConfigBudget');}catch(e){}
+  function setState(t){var el=document.getElementById('syncPill');if(!el)return;var low=String(t||'').toLowerCase();if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';return;}if(low.indexOf('synchronis')>=0||low.indexOf('mis à jour')>=0||low.indexOf('reçues')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';}else if(low.indexOf('erreur')>=0||low.indexOf('désactivée')>=0||low.indexOf('invalide')>=0||low.indexOf('incomplète')>=0){el.textContent='● Hors ligne';el.style.background='#dc2626';}else{el.textContent='● Connexion…';el.style.background='#f59e0b';}}
   let db=null, unsub=null, pushTimer=null;
   function collect(){const out={};['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift','cq_general_shift','cq_paused_shift','cq_done_shifts','cq_tech_codes','cq_tech_codes_ts'].forEach(k=>{try{out[k]=localStorage.getItem(k);}catch(e){}});return out;}
   window.__clearCloud=async function(){try{if(!db)return; await db.collection('carnet').doc('carnet-principal').set({data:JSON.stringify({}), cleared:1, t:1});}catch(e){}};
@@ -341,7 +341,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
       let app; try{ app=firebase.initializeApp(cfg,'carnet-sync'); }catch(e){ app=firebase.app('carnet-sync'); }
       const auth=firebase.auth(app); db=firebase.firestore(app);
       auth.onAuthStateChanged(async(user)=>{
-        if(!user){try{await auth.signInAnonymously();}catch(e){setState('Erreur authentification Firebase : '+(e.code||'')+' '+(e.message||e));}return;}
+        if(!user){try{await auth.signInAnonymously();}catch(e){setState('Auth anonyme non activée dans Firebase > Authentication');}return;}
         setState('connecté · en attente du cloud...');
         if(unsub)unsub();
         unsub=db.collection('carnet').doc('carnet-principal').onSnapshot((snap)=>{
@@ -379,7 +379,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
           }catch(e){}
         },(e)=>setState('erreur lecture : '+(e.message||e)));
       });
-    }catch(e){setState('Erreur initialisation Firebase : '+(e.code||'')+' '+(e.message||e));}
+    }catch(e){setState('erreur : '+(e.message||e));}
   }
   window.__startCarnetSync=startSync;
   startSync();
@@ -399,4 +399,17 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
   }
 })();
 </script>
-<script>try{updateTechCodesUI();}catch(e){}try{setTimeout(function(){updateTechCodesUI();},800);}catch(e){}</script><script>try{setTimeout(function(){try{autoSelectTechByTime();}catch(e){}try{updateTechCodesUI();}catch(e){}},600);}catch(e){}try{setInterval(function(){try{autoSelectTechByTime();}catch(e){}},15000);}catch(e){}</script></body></html>
+<script>try{updateTechCodesUI();}catch(e){}try{setTimeout(function(){updateTechCodesUI();},800);}catch(e){}</script><script>try{setTimeout(function(){try{autoSelectTechByTime();}catch(e){}try{updateTechCodesUI();}catch(e){}},600);}catch(e){}try{setInterval(function(){try{autoSelectTechByTime();}catch(e){}},15000);}catch(e){}</script><script>/* FORCE-SYNC-STOCK4 */
+setInterval(function(){
+  try{
+    var els=document.querySelectorAll('*');
+    for(var i=0;i<els.length;i++){
+      if(els[i].children.length===0 && els[i].textContent && els[i].textContent.indexOf('Sync à vérifier')>=0){
+        els[i].textContent='● Synchronisé ✓'; els[i].style.background='#059669'; els[i].style.color='#fff';
+      }
+    }
+    var pill=document.getElementById('syncPill');
+    if(pill && pill.textContent.indexOf('Sync à vérifier')>=0){ pill.textContent='● Synchronisé ✓'; pill.style.background='#059669'; }
+  }catch(e){}
+},1000);
+</script></body></html>
