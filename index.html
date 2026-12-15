@@ -323,7 +323,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
 <script>
 (function(){
   const CFG_KEY='carnetFirebaseConfigStock';
-  const HARDCODED='{"apiKey":"AIzaSyCm_t1NoJ5B","authDomain":"stock-8e896.firebaseapp.com","projectId":"stock-8e896","storageBucket":"stock-8e896.firebasestorage.app","messagingSenderId":"564178126888","appId":"1:564178126888:web:da11aae770b83095074d1d","measurementId":"G-CKGQFHSHZY"}';
+  const HARDCODED='{"apiKey":"AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA","authDomain":"stock-8e896.firebaseapp.com","projectId":"stock-8e896","storageBucket":"stock-8e896.firebasestorage.app","messagingSenderId":"564178126888","appId":"1:564178126888:web:da11aae770b83095074d1d","measurementId":"G-CKGQFHSHZY"}';
   try{if(!localStorage.getItem(CFG_KEY)) localStorage.setItem(CFG_KEY, HARDCODED);}catch(e){}
   function setState(t){var el=document.getElementById('syncPill');if(!el)return;var low=String(t||'').toLowerCase();if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';return;}if(low.indexOf('synchronis')>=0||low.indexOf('mis à jour')>=0||low.indexOf('reçues')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';}else if(low.indexOf('erreur')>=0||low.indexOf('désactivée')>=0||low.indexOf('invalide')>=0||low.indexOf('incomplète')>=0){el.textContent='● Hors ligne';el.style.background='#dc2626';}else{el.textContent='● Connexion…';el.style.background='#f59e0b';}}
   let db=null, unsub=null, pushTimer=null;
