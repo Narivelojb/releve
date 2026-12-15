@@ -160,15 +160,15 @@ let devices=JSON.parse(localStorage.getItem("cq_devices")||"[]");
 let releves=JSON.parse(localStorage.getItem("cq_releves")||"[]");
 let techs=JSON.parse(localStorage.getItem("cq_techs")||"[]");
 // RESTAURATION 15/12 : si la liste est vide, on remet les 5 techniciens connus. Ne touche pas aux relevés ni aux appareils.
-if((!techs||techs.length===0) && !localStorage.getItem("cq_techs_restored_15dec")){
+if((!techs||techs.length===0) && !localStorage.getItem("cq_techs_restored_15dec_v2")){
   techs=[
     {name:"JEAN BAPTISTE",start:"18:00",dur:"02:00",end:"20:00",code:"",start2:"",dur2:"",end2:""},
     {name:"ADOLPHE",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""},
     {name:"NESTOR",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""},
-    {name:"RALAVA",start:"16:00",dur:"08:00",end:"00:00",code:"",start2:"",dur2:"",end2:""},
+    {name:"RALAVA",start:"00:00",dur:"08:00",end:"08:00",code:"",start2:"",dur2:"",end2:""},
     {name:"JEAN DE DIEU",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""}
   ];
-  try{localStorage.setItem("cq_techs",JSON.stringify(techs));localStorage.setItem("cq_techs_restored_15dec","1");}catch(e){}
+  try{localStorage.setItem("cq_techs",JSON.stringify(techs));localStorage.setItem("cq_techs_restored_15dec_v2","1");}catch(e){}
 }
 let selected=null, editing=null, editingTech=-1, editingParam=null, currentShift=null;
 function techName(x){return typeof x==="string"?x:x.name;}
