@@ -159,6 +159,17 @@ let PARAMS=JSON.parse(localStorage.getItem("cq_params")||"null")||[["tours","Tou
 let devices=JSON.parse(localStorage.getItem("cq_devices")||"[]");
 let releves=JSON.parse(localStorage.getItem("cq_releves")||"[]");
 let techs=JSON.parse(localStorage.getItem("cq_techs")||"[]");
+// RESTAURATION 15/12 : si la liste est vide, on remet les 5 techniciens connus. Ne touche pas aux relevés ni aux appareils.
+if((!techs||techs.length===0) && !localStorage.getItem("cq_techs_restored_15dec")){
+  techs=[
+    {name:"JEAN BAPTISTE",start:"18:00",dur:"02:00",end:"20:00",code:"",start2:"",dur2:"",end2:""},
+    {name:"ADOLPHE",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""},
+    {name:"NESTOR",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""},
+    {name:"RALAVA",start:"16:00",dur:"08:00",end:"00:00",code:"",start2:"",dur2:"",end2:""},
+    {name:"JEAN DE DIEU",start:"08:00",dur:"08:00",end:"16:00",code:"",start2:"",dur2:"",end2:""}
+  ];
+  try{localStorage.setItem("cq_techs",JSON.stringify(techs));localStorage.setItem("cq_techs_restored_15dec","1");}catch(e){}
+}
 let selected=null, editing=null, editingTech=-1, editingParam=null, currentShift=null;
 function techName(x){return typeof x==="string"?x:x.name;}
 function findTech(n){return techs.findIndex(x=>techName(x)===n);}
@@ -376,7 +387,9 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
         if(unsub)unsub();
         unsub=db.collection('carnet').doc('carnet-principal').onSnapshot((snap)=>{
           if(!snap.exists){setState('cloud vide — envoi de tes données locales...');window.__pushCloud();return;}
-          const d=snap.data();if(!d||!d.data)return; if(d.cleared){ try{['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift','cq_general_shift','cq_paused_shift','cq_done_shifts','cq_tech_codes'].forEach(k=>localStorage.removeItem(k));}catch(e){} setState('données effacées depuis un autre appareil — recharge la page'); return; }
+          const d=snap.data();if(!d||!d.data)return;
+          // PROTECTION RESTAURATION : si le cloud est vide en techniciens mais le local a les 5 restaurés, ne pas écraser, pousser le local.
+          try{var _cd=JSON.parse(d.data||'{}');var _ct=JSON.parse(_cd['cq_techs']||'[]');var _lt=JSON.parse(localStorage.getItem('cq_techs')||'[]');if(_lt&&_lt.length>0&&(!_ct||_ct.length===0)){ if(window.__pushCloud) window.__pushCloud(); setState('techniciens restaurés — envoi vers le cloud'); return; }}catch(e){} if(d.cleared){ try{['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift','cq_general_shift','cq_paused_shift','cq_done_shifts','cq_tech_codes'].forEach(k=>localStorage.removeItem(k));}catch(e){} setState('données effacées depuis un autre appareil — recharge la page'); return; }
           try{
             const cloud=JSON.parse(d.data||'{}')||{};
             const local=collect();
