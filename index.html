@@ -325,7 +325,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
   const CFG_KEY='carnetFirebaseConfigStock';
   const HARDCODED='{"apiKey":"AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA","authDomain":"stock-8e896.firebaseapp.com","projectId":"stock-8e896","storageBucket":"stock-8e896.firebasestorage.app","messagingSenderId":"564178126888","appId":"1:564178126888:web:da11aae770b83095074d1d","measurementId":"G-CKGQFHSHZY"}';
   try{if(!localStorage.getItem(CFG_KEY)) localStorage.setItem(CFG_KEY, HARDCODED);}catch(e){}
-  function setState(t){var el=document.getElementById('syncPill');if(!el)return;var low=String(t||'').toLowerCase();if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';return;}if(low.indexOf('synchronis')>=0||low.indexOf('mis à jour')>=0||low.indexOf('reçues')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';}else if(low.indexOf('erreur')>=0||low.indexOf('désactivée')>=0||low.indexOf('invalide')>=0||low.indexOf('incomplète')>=0){el.textContent='● Hors ligne';el.style.background='#dc2626';}else{el.textContent='● Connexion…';el.style.background='#f59e0b';}}
+  function setState(t){var el=document.getElementById('syncPill');if(!el)return;var msg=String(t||'Connexion…'),low=msg.toLowerCase();el.title=msg;if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';el.title='Internet indisponible';return;}if(low.indexOf('synchronis')>=0||low.indexOf('mis à jour')>=0||low.indexOf('reçues')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';return;}var failed=['erreur','désactiv','non activ','invalide','incomplète','ne se charge pas','permission-denied','unauthenticated','unavailable','failed-precondition','network','auth/','firebase'];if(failed.some(function(x){return low.indexOf(x)>=0;})){el.textContent='● Sync à vérifier';el.style.background='#dc2626';el.title=msg;return;}el.textContent='● Connexion…';el.style.background='#f59e0b';}
   let db=null, unsub=null, pushTimer=null;
   function collect(){const out={};['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift','cq_general_shift','cq_paused_shift','cq_done_shifts','cq_tech_codes','cq_tech_codes_ts'].forEach(k=>{try{out[k]=localStorage.getItem(k);}catch(e){}});return out;}
   window.__clearCloud=async function(){try{if(!db)return; await db.collection('carnet').doc('carnet-principal').set({data:JSON.stringify({}), cleared:1, t:1});}catch(e){}};
@@ -341,7 +341,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
       let app; try{ app=firebase.initializeApp(cfg,'carnet-sync'); }catch(e){ app=firebase.app('carnet-sync'); }
       const auth=firebase.auth(app); db=firebase.firestore(app);
       auth.onAuthStateChanged(async(user)=>{
-        if(!user){try{await auth.signInAnonymously();}catch(e){setState('Auth anonyme non activée dans Firebase > Authentication');}return;}
+        if(!user){try{await auth.signInAnonymously();}catch(e){setState('Erreur authentification Firebase : '+(e.code||'')+' '+(e.message||e));}return;}
         setState('connecté · en attente du cloud...');
         if(unsub)unsub();
         unsub=db.collection('carnet').doc('carnet-principal').onSnapshot((snap)=>{
@@ -379,7 +379,7 @@ function updateLocalDateTime(){var el=document.getElementById("localDateTime");i
           }catch(e){}
         },(e)=>setState('erreur lecture : '+(e.message||e)));
       });
-    }catch(e){setState('erreur : '+(e.message||e));}
+    }catch(e){setState('Erreur initialisation Firebase : '+(e.code||'')+' '+(e.message||e));}
   }
   window.__startCarnetSync=startSync;
   startSync();
